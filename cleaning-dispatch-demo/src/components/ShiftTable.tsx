@@ -5,6 +5,7 @@ import {
   TableCell,
   TableBody,
   Button,
+  Chip,
 } from "@mui/material";
 
 import type { Shift } from "../types/Shift";
@@ -41,12 +42,25 @@ export default function ShiftTable({
               {shift.startTime} - {shift.endTime}
             </TableCell>
 
-            <TableCell>{shift.status}</TableCell>
+            <TableCell>
+                <Chip
+                    label={shift.status}
+                    color={
+                    shift.status === "Assigned"
+                        ? "success"
+                        : shift.status === "Absent"
+                        ? "error"
+                        : "primary"
+                    }
+                    size="small"
+                />
+            </TableCell>
 
             <TableCell>
               <Button
                 variant="contained"
                 color="warning"
+                disabled={shift.status === "Absent"}
                 onClick={() => onReportAbsence(shift)}
               >
                 Report absence
