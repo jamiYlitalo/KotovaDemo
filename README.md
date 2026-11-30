@@ -82,3 +82,52 @@ src/
 │
 ├── App.tsx
 └── main.tsx
+
+---
+
+## Running the Application
+
+Install dependencies:
+npm install
+
+Start the development server:
+npm run dev
+
+Open the browser and navigate to:
+http://localhost:5173
+
+---
+
+## Testing
+
+Testing was performed manually by validating:
+
+absence reporting
+shift status updates
+replacement assignment workflow
+exception handling when no replacement is available
+
+---
+
+## Design Decisions
+
+The application intentionally focuses on a single business process rather than broad functionality.
+
+The goal was to demonstrate:
+
+workflow automation thinking
+exception handling
+clean React component structure
+user-friendly operational interface
+
+A production implementation would likely integrate with workforce management systems, employee databases, and notification services through APIs.
+
+---
+
+## Future Improvements
+ASP.NET Core backend
+Database persistence
+Authentication and authorization
+Real-time notifications
+Integration with workforce management systems
+Automated replacement recommendation logic
