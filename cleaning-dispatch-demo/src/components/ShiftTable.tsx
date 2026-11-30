@@ -7,7 +7,7 @@ import {
   Button,
 } from "@mui/material";
 
-import { Shift } from "../types/Shift";
+import type { Shift } from "../types/Shift";
 
 interface Props {
   shifts: Shift[];
