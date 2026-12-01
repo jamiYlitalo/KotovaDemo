@@ -1,134 +1,157 @@
 # Cleaning Shift Dispatcher Demo
 
-A browser-based demo application for managing cleaning service shifts and handling employee absences.
+A browser-based demo for handling sudden employee absences in cleaning shift
+planning. It combines a React/TypeScript user interface with a Node.js REST API
+and SQLite persistence.
 
-This project was created as part of a recruitment assignment for a Software Developer Trainee role focused on automation and integrations.
-
----
+This project was created for a Software Developer Trainee recruitment assignment.
 
 ## Problem
 
-Cleaning companies often need to react quickly when an employee reports an unexpected absence. Supervisors must identify available replacement workers, verify availability, and reassign shifts while minimizing disruption to customers.
+Cleaning companies must react quickly when an employee reports an unexpected
+absence. The dispatcher needs to update the shift, find an available replacement,
+and record the reassignment while minimizing disruption.
 
-This demo focuses on simplifying that workflow.
+The demo implements this workflow and includes one exception scenario:
 
----
+- a normal shift may show replacement candidates;
+- for `Factory C`, no automatic replacement is offered and supervisor action is required.
 
 ## Features
 
-- View scheduled cleaning shifts
-- Report employee absences
-- Mark shifts as absent
-- Display suggested replacement employees
-- Reassign shifts to available workers
-- Handle a business exception scenario where no replacement is available
+- Display scheduled cleaning shifts.
+- Report employee absences and enter a reason.
+- Store absences in SQLite.
+- Mark shifts as `Absent`.
+- Retrieve replacement candidates from SQLite.
+- Reassign an available candidate to a shift.
+- Mark reassigned shifts as `Reassigned`.
+- Demonstrate manual handling when no suitable replacement is available.
 
----
-
-## Example Workflow
+## Workflow
 
 1. Open the shift list.
-2. Select **Report Absence** for an employee.
-3. Confirm the absence.
-4. The system marks the shift as **Absent**.
-5. Available replacement candidates are displayed.
+2. Select **Report absence** for an employee.
+3. Enter an absence reason and confirm.
+4. The API records the absence and marks the shift as `Absent`.
+5. Available replacement candidates are displayed for normal sites.
 6. Assign a replacement employee.
-7. The shift status changes to **Reassigned**.
+7. The API updates the shift and stores the replacement assignment.
 
-### Exception Scenario
-
-For certain shifts, no suitable replacement worker is available.
-
-The application displays:
+For `Factory C`, the API returns no candidate and the UI shows a warning:
 
 > No suitable replacement found. Manual supervisor action required.
 
-This demonstrates handling of an operational exception case.
+## Technology choices
 
----
+- React 19 and TypeScript for the browser UI.
+- Vite for development and production builds.
+- Material UI and Emotion for components and styling.
+- Node.js for the REST API.
+- Node's built-in SQLite support for local persistence.
+- No third-party database server or external account is required.
 
-## Technology Stack
+The exception and data matching behavior is intentionally kept small and
+transparent so that the demo can be explored without setup or real-world systems.
 
-### Frontend
-
-- React
-- TypeScript
-- Vite
-- Material UI
-
-### Data
-
-- Mock data stored in TypeScript files
-
----
-
-## Project Structure
+## Project structure
 
 ```text
 src/
-│
-├── components/
-│   ├── ShiftTable.tsx
-│   ├── AbsenceDialog.tsx
-│   └── ReplacementCandidates.tsx
-│
-├── data/
-│   ├── mockShifts.ts
-│   └── mockCandidates.ts
-│
-├── types/
-│   ├── Shift.ts
-│   └── ReplacementCandidate.ts
-│
-├── App.tsx
-└── main.tsx
+  components/       Shift table, absence dialog, and replacement UI
+  data/             Legacy mock data retained for reference
+  types/            Shared frontend TypeScript types
+  App.tsx           Application state and API integration
+  main.tsx          React entry point
+
+server/
+  index.mjs         REST API and SQLite schema/seed logic
+  data/             Runtime SQLite database, excluded from git
 ```
 
----
+## Running locally
 
-## Running the Application
+Requirements:
+
+- Node.js 24 or newer
+- npm
 
 Install dependencies:
+
+```powershell
 npm install
+```
 
-Start the development server:
-npm run dev
+Start the frontend and API together:
 
-Open the browser and navigate to:
-http://localhost:5173
+```powershell
+npm run dev:full
+```
 
----
+Open the address printed by Vite, normally `http://localhost:5173`.
+
+The API runs at `http://localhost:3001`. The SQLite database is created
+automatically at `server/data/dispatch.sqlite`.
+
+The sample names, sites, shifts, candidates, absences, and replacement
+assignments are fictional and only use demo data.
+
+## API
+
+- `GET /api/shifts`
+- `POST /api/shifts/:id/absence`
+- `POST /api/shifts/:id/assign`
+
+Example absence request:
+
+```json
+POST /api/shifts/1/absence
+{
+  "reason": "Sick leave"
+}
+```
+
+Example assignment request:
+
+```json
+POST /api/shifts/1/assign
+{
+  "candidateId": 1
+}
+```
 
 ## Testing
 
-Testing was performed manually by validating:
+Validation commands:
 
-absence reporting
-shift status updates
-replacement assignment workflow
-exception handling when no replacement is available
+```powershell
+npm run build
+npm run lint
+```
 
----
+Manual browser/API checks cover:
 
-## Design Decisions
+- loading initial shifts;
+- reporting an absence;
+- storing and returning the absence state;
+- showing available and unavailable candidates;
+- assigning a replacement;
+- displaying the Factory C exception;
+- rejecting unavailable candidates through the API.
 
-The application intentionally focuses on a single business process rather than broad functionality.
+The successful production build was verified with `npm run build`.
 
-The goal was to demonstrate:
+## Limitations and future improvements
 
-workflow automation thinking
-exception handling
-clean React component structure
-user-friendly operational interface
+- The demo does not include authentication or authorization.
+- It has no external workforce-management integration.
+- Candidate matching is simplified and site/candidate rules are demo logic.
+- UI updates are not synchronized across multiple browser sessions.
+- The runtime SQLite database is local to the server process.
+- Mock TypeScript data remains in the repository for reference but is no longer
+  the primary runtime data source.
 
-A production implementation would likely integrate with workforce management systems, employee databases, and notification services through APIs.
-
----
-
-## Future Improvements
-ASP.NET Core backend
-Database persistence
-Authentication and authorization
-Real-time notifications
-Integration with workforce management systems
-Automated replacement recommendation logic
+Possible production improvements include authentication, role-based dispatch
+permissions, real-time updates, richer skills and availability matching,
+notification integration, automated tests, migration tooling, and deployment
+of the API and database.
