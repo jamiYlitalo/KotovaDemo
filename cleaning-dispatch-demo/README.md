@@ -1,32 +1,56 @@
-# React + TypeScript + Vite
+# Cleaning Shift Dispatcher
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+This demo helps a cleaning-company dispatcher handle sudden employee absences.
+It has a React and Material UI frontend plus a Node.js REST API and a local SQLite
+database.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Requirements:
 
-## React Compiler
+- Node.js 24 or newer
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Install dependencies:
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+npm install
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Start the frontend and API together:
+
+```powershell
+npm run dev:full
+```
+
+Open the Vite address printed in the terminal, normally
+`http://localhost:5173`.
+
+The API runs at `http://localhost:3001`. The SQLite database is stored at
+`server/data/dispatch.sqlite`; this demo database is not committed to source control.
+
+## Workflow
+
+1. A shift is displayed in the table.
+2. The dispatcher reports an absence and enters a reason.
+3. The absence is stored in SQLite and the shift changes to `Absent`.
+4. For normal sites, available replacement candidates are retrieved from SQLite.
+5. Assigning a candidate updates the shift and writes a replacement record.
+6. Factory C demonstrates the exception case: no automatic candidate is offered,
+   requiring supervisor intervention.
+
+## API
+
+- `GET /api/shifts`
+- `POST /api/shifts/:id/absence`
+- `POST /api/shifts/:id/assign`
+
+## Validation
+
+```powershell
+npm run build
+npm run lint
+```
+
+The sample names, sites, shifts, and candidates are fictional. The application has
+no authentication, external integrations, or real personnel data. It is intended as
+a self-contained developer-trainee demo.
